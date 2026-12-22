@@ -283,6 +283,7 @@ html[lang="ar"] .tile .v { font-family: var(--font-ar); }
 .cell.empty { background: transparent; cursor: default; }
 .cell.nodata { background: var(--surface-2); cursor: default; }
 .cell.typical { border: 1px dashed var(--muted); }
+.cell.outlook { border: 1px solid var(--compare); }
 .cell .cd { font-size: .72rem; font-weight: 600; opacity: .8; }
 .cell .ch { font-weight: 700; font-variant-numeric: tabular-nums; font-size: .95rem; }
 .cell .cl { font-size: .78rem; font-variant-numeric: tabular-nums; opacity: .8; }
@@ -296,6 +297,7 @@ table.days tbody tr:hover { background: var(--surface-2); }
 table.days tr.we td:first-child { color: var(--compare); }
 .tag { font-size: .7rem; font-weight: 600; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 .tag.typical { border-style: dashed; }
+.tag.outlook { border-color: var(--compare); color: var(--compare); }
 .tablewrap { overflow-x: auto; max-height: 520px; overflow-y: auto; direction: inherit; }
 details > summary { cursor: pointer; font-weight: 600; }
 
@@ -308,6 +310,9 @@ details > summary { cursor: pointer; font-weight: 600; }
 footer { color: var(--muted); font-size: .8rem; line-height: 1.6; }
 
 /* v3 */
+.steps { margin: 10px 0; padding-inline-start: 20px; font-size: .86rem; display: grid; gap: 6px; }
+.steps a { color: inherit; }
+#phCode { width: 100%; margin-top: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: inherit; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 8px; word-break: break-all; direction: ltr; }
 .savedbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #savedList { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 #savedList .chip { display: inline-flex; gap: 4px; align-items: center; padding: 4px 6px 4px 12px; }
@@ -716,6 +721,14 @@ table.days tr.cur td { background: var(--accent-soft); }
         <button type="button" class="btn sm" id="remTest" data-i18n="remTest">Send a test</button>
       </div>
       <p class="note" id="remNote"></p>
+      <details id="phoneBox">
+        <summary data-i18n="phTitle">Reminders when the app is closed (iPhone and Android)</summary>
+        <ol class="steps" id="phSteps"></ol>
+        <div class="row"><button type="button" class="btn sm primary" id="phMake" data-i18n="phMake">Make my phone code</button>
+          <button type="button" class="btn sm" id="phCopy" data-i18n="phCopy" hidden>Copy phone code</button></div>
+        <textarea id="phCode" readonly rows="3" aria-label="Phone code" hidden></textarea>
+        <p class="note" id="phNote" role="status"></p>
+      </details>
     </div>
   </section>
 
@@ -850,7 +863,7 @@ const T = {
     installIOS: "On iPhone: tap the Share button, then Add to Home Screen.", installHint: "If you don't see the button, use your browser menu and choose Install app or Add to Home Screen.",
     remTitle: "Morning reminder", remOn: "Turn on", remOff: "Turn off", remTest: "Send a test",
     remStateOn: "On: a summary for {p} every day at {t}.", remStateOff: "Get a weather summary for your chosen area every morning.",
-    remLimit: "Reminders arrive while this page is open, or from the installed app on Android. iPhone and closed browsers can't receive them without a server.",
+    remLimit: "Reminders arrive while this page is open, or from the installed app on Android. For an iPhone, or when the app is closed, use the steps below.",
     remDenied: "Notifications are blocked. Allow them for this site in your browser settings.", remUnsupported: "This browser can't show notifications.",
     remBody: "{p}: {lo}–{hi} today, {c}.", remRain: " Rain likely from {a} ({pc}%).", remTitleN: "Amman weather today",
     locating: "Finding your location…", locErr: "Your location is blocked or turned off. Allow location for this site in your browser settings.", locNear: "Near {x}", locFar: "{n} km from Amman", myLoc: "My location",
@@ -937,7 +950,7 @@ const T = {
     installIOS: "على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».", installHint: "إذا لم يظهر الزر، افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
     remTitle: "تذكير صباحي", remOn: "فعّل", remOff: "أوقف", remTest: "أرسل تجربة",
     remStateOn: "مفعّل: ملخص لـ{p} كل يوم الساعة {t}.", remStateOff: "احصل على ملخص الطقس لمنطقتك كل صباح.",
-    remLimit: "تصل التذكيرات عندما تكون هذه الصفحة مفتوحة، أو من التطبيق المثبّت على أندرويد. لا يمكن للآيفون أو المتصفح المغلق استقبالها بدون خادم.",
+    remLimit: "تصل التذكيرات عندما تكون هذه الصفحة مفتوحة، أو من التطبيق المثبّت على أندرويد. للآيفون أو عندما يكون التطبيق مغلقاً، اتبع الخطوات أدناه.",
     remDenied: "الإشعارات محظورة. اسمح بها لهذا الموقع من إعدادات المتصفح.", remUnsupported: "هذا المتصفح لا يدعم الإشعارات.",
     remBody: "{p}: من {lo} إلى {hi} اليوم، {c}.", remRain: " يُرجّح المطر من {a} ({pc}%).", remTitleN: "طقس عمّان اليوم",
     locating: "جارٍ تحديد موقعك…", locErr: "الموقع محظور أو مغلق. اسمح بالموقع لهذا الموقع من إعدادات المتصفح.", locNear: "قرب {x}", locFar: "على بعد {n} كم من عمّان", myLoc: "موقعي",
@@ -1077,7 +1090,7 @@ function dayIconKey(day) {
   if (use.some(h => h.code != null && h.code >= 95)) return "storm";
   if (use.some(h => h.code != null && ((h.code >= 71 && h.code <= 77) || h.code === 85 || h.code === 86))) return "snow";
   const p = sum(day.hours.map(h => h.precip));
-  if (p >= 1 || (day.source !== "typical" && use.some(h => (h.pop ?? 0) >= 60))) return "rain";
+  if (p >= 1 || (day.source !== "typical" && day.source !== "outlook" && use.some(h => (h.pop ?? 0) >= 60))) return "rain";
   const c = avg(use.map(h => h.cloud)) ?? 0;
   return c < 30 ? "clear" : c < 65 ? "partly" : "cloudy";
 }
@@ -1179,7 +1192,8 @@ const API = {
   forecast: "https://api.open-meteo.com/v1/forecast",
   hist: "https://historical-forecast-api.open-meteo.com/v1/forecast",
   archive: "https://archive-api.open-meteo.com/v1/archive",
-  aq: "https://air-quality-api.open-meteo.com/v1/air-quality"
+  aq: "https://air-quality-api.open-meteo.com/v1/air-quality",
+  seasonal: "https://seasonal-api.open-meteo.com/v1/forecast"
 };
 const HV_FULL = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,is_day,sunshine_duration";
 const HV_ARCH = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day,sunshine_duration";
@@ -1188,12 +1202,38 @@ const AQV = "us_aqi,pm2_5,pm10,dust,olive_pollen,grass_pollen";
 
 const locKey = loc => loc.lat.toFixed(3) + "," + loc.lon.toFixed(3);
 const dayCache = new Map(), aqCache = new Map(), normCache = new Map(), inflight = new Map();
+/* History never changes and the long-range outlook updates once a day, so both are kept on this
+   device between visits. That keeps the app inside Open-Meteo's free daily allowance. */
+const DISK = "amw.http.", DISK_MAX = 3000000;
+const diskTtl = url => url.startsWith(API.archive) ? 30 * 864e5 : url.startsWith(API.hist) ? 30 * 864e5 : url.startsWith(API.seasonal) ? 12 * 36e5 : 0;
+function diskGet(url) {
+  try { const v = JSON.parse(localStorage.getItem(DISK + url)); return v && Date.now() - v.t < diskTtl(url) ? v.j : null; } catch { return null; }
+}
+function diskSet(url, j) {
+  try {
+    const val = JSON.stringify({ t: Date.now(), j });
+    if (val.length > DISK_MAX / 3) return;
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(DISK)) { const v = localStorage.getItem(k); items.push({ k, n: v.length, t: Number(v.slice(5, 18)) || 0 }); } }
+    let total = items.reduce((a, x) => a + x.n, 0) + val.length;
+    items.sort((a, b) => a.t - b.t);
+    while (total > DISK_MAX && items.length) { const x = items.shift(); localStorage.removeItem(x.k); total -= x.n; }
+    localStorage.setItem(DISK + url, val);
+  } catch {}
+}
+let limited = false; // true when Open-Meteo says the free allowance is used up
 async function getJSON(url) {
   if (inflight.has(url)) return inflight.get(url);
   const p = (async () => {
+    const ttl = diskTtl(url), hit = ttl ? diskGet(url) : null;
+    if (hit) return hit;
     const r = await fetch(url);
+    if (r.status === 429) { limited = true; throw new Error("HTTP 429"); }
     if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
+    limited = false;
+    const j = await r.json();
+    if (ttl) diskSet(url, j);
+    return j;
   })();
   inflight.set(url, p);
   try { return await p; } finally { inflight.delete(url); }
@@ -1282,6 +1322,36 @@ async function fetchTypical(loc, s, e) {
     dayCache.set(locKey(loc) + "|" + date, day);
   }
 }
+/* Long-range outlook: ECMWF's 46-day forecast (average of its ensemble). It covers a wide area, so it is
+   first corrected against the normal forecast for the days both cover, then used to move the typical
+   hourly pattern warmer or colder. Rain stays as typical: a 3-6 week rain forecast is not reliable. */
+const OUTLOOK_ON = false; // switch on once checked against live data
+const OUTLOOK_DAYS = 45, outlookCache = new Map();
+async function fetchOutlook(loc) {
+  const k = locKey(loc);
+  if (outlookCache.has(k)) return outlookCache.get(k);
+  const [j, near] = await Promise.all([
+    getJSON(`${API.seasonal}?latitude=${loc.lat}&longitude=${loc.lon}&timezone=${encodeURIComponent(TZ)}&forecast_days=46&models=ecmwf_ec46_ensemble_mean&daily=temperature_2m_mean`),
+    fetchRange(loc, TODAY, HOUR_MAX)
+  ]);
+  const D = j.daily || {}, mean = new Map((D.time || []).map((d, i) => [d, D.temperature_2m_mean?.[i]]).filter(x => x[1] != null));
+  const diffs = near.filter(Boolean).map(d => mean.has(d.date) ? mean.get(d.date) - avg(d.hours.map(h => h.temp)) : null).filter(x => x != null);
+  if (mean.size < 20 || diffs.length < 5) throw new Error("no outlook");
+  const bias = avg(diffs), out = new Map([...mean].map(([d, v]) => [d, v - bias]));
+  outlookCache.set(k, out);
+  return out;
+}
+async function applyOutlook(loc, s, e) {
+  if (!OUTLOOK_ON || s > addDays(TODAY, OUTLOOK_DAYS)) return;
+  let o; try { o = await fetchOutlook(loc); } catch { return; } // days simply stay "typical"
+  for (const date of datesBetween(s, e)) {
+    const k = locKey(loc) + "|" + date, d = dayCache.get(k), m = o.get(date);
+    if (!d || d.source !== "typical" || m == null) continue;
+    const shift = clamp(m - avg(d.hours.map(h => h.temp)), -10, 10);
+    const add = v => v == null ? null : v + shift;
+    dayCache.set(k, { ...d, source: "outlook", shift, tmax: add(d.tmax), tmin: add(d.tmin), hours: d.hours.map(h => ({ ...h, temp: add(h.temp), feels: add(h.feels) })) });
+  }
+}
 // Fetch every day from s to e (inclusive). Returns array aligned with dates (null where missing).
 async function fetchRange(loc, s, e) {
   const dates = datesBetween(s, e);
@@ -1291,7 +1361,7 @@ async function fetchRange(loc, s, e) {
   const old = missing.filter(d => d < RECENT_START), recent = missing.filter(d => d >= RECENT_START && d <= HOUR_MAX), fut = missing.filter(d => d > HOUR_MAX);
   if (old.length) jobs.push(fetchSegment(loc, old[0], old[old.length - 1], "old"));
   if (recent.length) jobs.push(fetchSegment(loc, recent[0], recent[recent.length - 1], "recent"));
-  if (fut.length) jobs.push(fetchTypical(loc, fut[0], fut[fut.length - 1]));
+  if (fut.length) jobs.push(fetchTypical(loc, fut[0], fut[fut.length - 1]).then(() => applyOutlook(loc, fut[0], fut[fut.length - 1])));
   const res = await Promise.allSettled(jobs);
   const days = dates.map(d => dayCache.get(key(d)) || null);
   if (days.every(d => !d)) throw (res.find(r => r.status === "rejected")?.reason || new Error("no data"));
@@ -1312,7 +1382,7 @@ async function fetchAQ(loc, date) {
     }
     const v = hours.some(h => h.aqi != null || h.dust != null) ? hours : null;
     aqCache.set(k, v); return v;
-  } catch { aqCache.set(k, null); return null; }
+  } catch { return null; } // not cached, so the next visit tries again
 }
 // 10-year normals: average daily high/low for each day of the year (±7 day window)
 async function fetchNormals(loc) {
@@ -1918,7 +1988,7 @@ function computePeriod(dates, byDate) {
     sunPct: pos > 0 ? Math.round(sunTot / pos * 100) : null,
     windiest: ok.reduce((a, r) => r.windMax > a.windMax ? r : a),
     pleasant: ok.reduce((a, r) => r.comfort > a.comfort ? r : a),
-    hasTypical: ok.some(r => r.source === "typical"), dailyTmax: avg(ok.map(r => r.tmax))
+    hasTypical: ok.some(r => r.source === "typical"), outlook: ok.filter(r => r.source === "outlook").map(r => r.date), dailyTmax: avg(ok.map(r => r.tmax))
   };
 }
 
@@ -1931,7 +2001,9 @@ function renderPeriod() {
   $("pTitle").textContent = t("pTitle", { p: placeName(loc), r: t("rangeTxt", { a: fmtDate(s, { day: "numeric", month: "short", year: "numeric" }), b: fmtDate(e, { day: "numeric", month: "short", year: "numeric" }) }), w: winLabel() });
   const st = P.stats;
   const notes = [];
-  if (st.hasTypical) notes.push(t("pNoteFut", { d: fmtDate(HOUR_MAX, { day: "numeric", month: "long" }) }));
+  const longD = d => fmtDate(d, { day: "numeric", month: "long" });
+  if (st.outlook.length) notes.push(t("pNoteOut", { a: longD(st.outlook[0]), b: longD(st.outlook[st.outlook.length - 1]) }));
+  if (st.hasTypical) notes.push(t("pNoteFut", { d: longD(st.outlook.length ? st.outlook[st.outlook.length - 1] : HOUR_MAX) }));
   if (st.rows.some(r => r.missing)) notes.push(t("pNoteMissing"));
   if (clipped) notes.push(t("pNoteClip", { a: fmtDateShort(PERIOD_MIN), b: fmtDateShort(PERIOD_MAX) }));
   $("pNote").textContent = notes.join(" ");
@@ -1981,7 +2053,7 @@ function renderCalendar(st) {
     const label = (i === 0 || dnum === 1) ? fmtDateShort(r.date) : String(dnum);
     if (r.missing) { h += `<div class="cell nodata"><span class="cd">${esc(label)}</span><span class="cl">—</span></div>`; return; }
     const rainTxt = r.rain >= 0.2 ? r.rain.toFixed(1) + " mm" : (r.source === "forecast" && r.popMax >= 40 ? r.popMax + "%" : "");
-    h += `<button type="button" class="cell${r.source === "typical" ? " typical" : ""}" data-date="${r.date}" style="--h:${tempHue(r.avg).toFixed(0)}" title="${esc(fmtDateLong(r.date))}">
+    h += `<button type="button" class="cell${(r.source === "typical" || r.source === "outlook") ? " " + r.source : ""}" data-date="${r.date}" style="--h:${tempHue(r.avg).toFixed(0)}" title="${esc(fmtDateLong(r.date))}">
       <span class="cd">${esc(label)}</span><span class="ch">${esc(fmtT(r.hi))}</span><span class="cl">${esc(fmtT(r.lo))}</span><span class="cr">${esc(rainTxt)}</span></button>`;
   });
   $("pCal").innerHTML = h;
@@ -2008,7 +2080,7 @@ function drawPeriodChart(st) {
   rows.forEach((r, i) => {
     if (r.missing) return;
     const x = xc(i), y1 = ys(toUnit(r.hi)), y2 = ys(toUnit(r.lo));
-    const op = r.source === "typical" ? ' fill-opacity=".45"' : "";
+    const op = r.source === "typical" ? ' fill-opacity=".4"' : r.source === "outlook" ? ' fill-opacity=".68"' : "";
     s += `<rect x="${x - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(2, y2 - y1)}" rx="${Math.min(4, bw / 2)}" fill="var(--temp)"${op}/>`;
     s += `<line x1="${x - bw / 2 - 2}" x2="${x + bw / 2 + 2}" y1="${ys(toUnit(r.avg))}" y2="${ys(toUnit(r.avg))}" stroke="var(--fg)" stroke-width="2"/>`;
     if (r.rain > 0.05) { const rh = r.rain / maxRain * rainH; s += `<rect x="${x - bw / 2}" y="${rainTop + rainH - rh}" width="${bw}" height="${rh}" rx="2" fill="var(--rainbar)"${op}/>`; }
@@ -2041,7 +2113,7 @@ function renderTable(st) {
   const rows = tableRows(st);
   $("pTable").innerHTML = `<thead><tr>${th.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>` +
     rows.map((c, i) => { const r = st.rows[i], w = dow(r.date);
-      return `<tr data-date="${r.date}" class="${w === 5 || w === 6 ? "we" : ""}">${c.map((x, j) => `<td>${j === 9 && !r.missing ? `<span class="tag ${r.source === "typical" ? "typical" : ""}">${esc(x)}</span>` : esc(x)}</td>`).join("")}</tr>`; }).join("") + "</tbody>";
+      return `<tr data-date="${r.date}" class="${w === 5 || w === 6 ? "we" : ""}">${c.map((x, j) => `<td>${j === 9 && !r.missing ? `<span class="tag ${r.source}">${esc(x)}</span>` : esc(x)}</td>`).join("")}</tr>`; }).join("") + "</tbody>";
 }
 function exportCsv() {
   const st = state.period?.stats; if (!st) return;
@@ -2067,7 +2139,7 @@ function setStatus(kind, retry) {
   if (!kind) { el.hidden = true; view.classList.remove("veil"); return; }
   el.hidden = false;
   if (kind === "loading") { el.className = "status"; el.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${esc(t("loading"))}</span>`; view.classList.add("veil"); }
-  else { el.className = "status err"; el.innerHTML = `<span>${esc(t("error"))}</span><button type="button" class="btn sm" id="retry">${esc(t("retry"))}</button>`; $("retry").onclick = retry; view.classList.remove("veil"); }
+  else { el.className = "status err"; el.innerHTML = `<span>${esc(t(limited ? "errLimit" : "error"))}</span><button type="button" class="btn sm" id="retry">${esc(t("retry"))}</button>`; $("retry").onclick = retry; view.classList.remove("veil"); }
 }
 async function loadHour() {
   const seq = ++loadSeq, loc = placeById(state.area), date = state.date;
@@ -2318,7 +2390,7 @@ $("pCal").addEventListener("click", e => { const c = e.target.closest(".cell[dat
 $("pChart").addEventListener("click", e => { const c = e.target.closest(".hit"); if (c) openDayFromPeriod(c.dataset.date); });
 $("pTable").addEventListener("click", e => { const r = e.target.closest("tr[data-date]"); if (r) openDayFromPeriod(r.dataset.date); });
 function openDayFromPeriod(iso) {
-  if (iso > HOUR_MAX) { toast(t("pNoteFut", { d: fmtDate(HOUR_MAX, { day: "numeric", month: "long" }) }).split(".")[0] + ".", 4000); return; }
+  if (iso > HOUR_MAX) { toast(t("dayTooFar"), 4000); return; }
   openDay(iso, state.p.from);
   scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
@@ -2378,7 +2450,16 @@ Object.assign(T.en, {
   wEmpty: "No watches yet.", wRemove: "Remove", wOk: "Not matched right now",
   settingsTitle: "Your settings", solarSetup: "Solar panels", systemSize: "System size",
   solarNote: "Used for the solar estimates. Assumes south-facing panels producing 85% of their ideal output.",
-  minU: "min"
+  minU: "min",
+  phTitle: "Reminders when the app is closed (iPhone and Android)", phMake: "Make my phone code", phRemake: "Update my phone code", phCopy: "Copy phone code",
+  phSteps: ["Open this site on your phone and add it to the Home Screen (iPhone: Share, then Add to Home Screen; needs iOS 16.4 or later).", "Open it from the new icon, choose your area, and set the reminder time above, between 4 AM and 12 PM.", "Tap Make my phone code, allow notifications, then copy the code.", "Open {l} and save it with the name REMINDER_DEVICES. For more than one phone, put each code on its own line.", "To test it, open {r}, choose Morning reminder, then Run workflow."],
+  phL: "your repository's new secret page", phR: "the Actions tab",
+  phReady: "Code ready. It holds your area, time, language and watch alerts, so make a new one if you change them. Keep it private: anyone who has it can send notifications to this phone.",
+  phIOS: "On iPhone this only works from the Home Screen icon. Add the app to your Home Screen and open it from there.", phFile: "This needs the site to be online first.", phNo: "This browser can't receive notifications when it's closed.",
+  phErr: "The phone code couldn't be made. Check your connection and try again.", phTime: "Choose a reminder time between 4 AM and 12 PM.", phCopied: "Phone code copied",
+  outlook: "Long-range", errLimit: "The free weather service has reached its daily limit for your internet connection. It resets at 3 AM Amman time.",
+  dayTooFar: "The hour view covers the next 16 days only.",
+  pNoteOut: "{a} to {b} use the 46-day long-range forecast (purple border). Treat it as a guide to warmer or colder than usual, not an exact daily forecast. Rain on those days is the average of the last 3 years."
 });
 Object.assign(T.ar, {
   thAuto: "تلقائي", thLight: "فاتح", thDark: "داكن", tabYear: "نظرة على السنة",
@@ -2416,7 +2497,16 @@ Object.assign(T.ar, {
   wEmpty: "لا توجد تنبيهات بعد.", wRemove: "احذف", wOk: "لم يتحقق حالياً",
   settingsTitle: "إعداداتك", solarSetup: "الألواح الشمسية", systemSize: "قدرة النظام",
   solarNote: "تُستخدم لتقديرات الطاقة الشمسية. التقدير يفترض ألواحاً باتجاه الجنوب تنتج 85% من إنتاجها المثالي.",
-  minU: "دقيقة"
+  minU: "دقيقة",
+  phTitle: "تذكيرات والتطبيق مغلق (آيفون وأندرويد)", phMake: "أنشئ رمز هاتفي", phRemake: "حدّث رمز هاتفي", phCopy: "انسخ رمز الهاتف",
+  phSteps: ["افتح هذا الموقع على هاتفك وأضفه إلى الشاشة الرئيسية (آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، ويحتاج iOS 16.4 أو أحدث).", "افتحه من الأيقونة الجديدة، واختر منطقتك، وحدد وقت التذكير أعلاه بين 4 صباحاً و12 ظهراً.", "اضغط «أنشئ رمز هاتفي» واسمح بالإشعارات ثم انسخ الرمز.", "افتح {l} واحفظ الرمز بالاسم REMINDER_DEVICES. لأكثر من هاتف، ضع كل رمز في سطر.", "للتجربة افتح {r} واختر Morning reminder ثم Run workflow."],
+  phL: "صفحة إضافة سر جديد في المستودع", phR: "تبويب Actions",
+  phReady: "الرمز جاهز. يحتوي على منطقتك والوقت واللغة وتنبيهاتك، لذلك أنشئ رمزاً جديداً إذا غيّرتها. احتفظ به سراً: من يملكه يستطيع إرسال إشعارات إلى هذا الهاتف.",
+  phIOS: "على الآيفون يعمل هذا من أيقونة الشاشة الرئيسية فقط. أضف التطبيق إلى الشاشة الرئيسية وافتحه منها.", phFile: "يجب أن يكون الموقع على الإنترنت أولاً.", phNo: "هذا المتصفح لا يستقبل الإشعارات وهو مغلق.",
+  phErr: "تعذّر إنشاء رمز الهاتف. تحقق من اتصالك وحاول مرة أخرى.", phTime: "اختر وقت تذكير بين 4 صباحاً و12 ظهراً.", phCopied: "تم نسخ رمز الهاتف",
+  outlook: "بعيد المدى", errLimit: "وصلت خدمة الطقس المجانية إلى حدها اليومي لاتصالك بالإنترنت. يتجدد الحد الساعة 3 صباحاً بتوقيت عمّان.",
+  dayTooFar: "عرض الساعة يغطي الأيام الـ16 القادمة فقط.",
+  pNoteOut: "الأيام من {a} إلى {b} تستخدم توقعات بعيدة المدى لـ46 يوماً (بإطار بنفسجي). اعتبرها دليلاً على أن الجو أدفأ أو أبرد من المعتاد، وليست توقعات يومية دقيقة. المطر في هذه الأيام هو متوسط آخر 3 سنوات."
 });
 
 state.theme = ["auto", "light", "dark"].includes(store.get("theme", "auto")) ? store.get("theme", "auto") : "auto";
@@ -2899,8 +2989,57 @@ function applyLangV3() {
   $("kwp").value = kwp();
   $("saveName").placeholder = t("saveNamePh");
   $("reportShare").hidden = !navigator.canShare;
-  renderSaved(); renderWatchList();
+  renderSaved(); renderWatchList(); renderPhoneBox();
 }
+
+/* ---------- Reminders when the app is closed (web push, sent by the GitHub job) ----------
+   This phone makes its own signing key and push address and packs them, with the reminder settings,
+   into one code. The owner saves the code as a repository secret. Nothing is sent anywhere from here. */
+const REPO = "https://github.com/00-MJ-Built-with-AI/26.12-Weather-App";
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+function phoneBlocker() {
+  if (isFile) return "phFile";
+  if (isIOS && !standalone) return "phIOS";
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "phNo";
+  return null;
+}
+function renderPhoneBox() {
+  const link = (u, k) => `<a href="${u}" target="_blank" rel="noopener">${esc(t(k))}</a>`;
+  $("phSteps").innerHTML = L().phSteps.map(x => `<li>${esc(x).replace("{l}", link(REPO + "/settings/secrets/actions/new", "phL")).replace("{r}", link(REPO + "/actions", "phR"))}</li>`).join("");
+  const why = phoneBlocker();
+  $("phMake").disabled = !!why;
+  $("phMake").textContent = t(store.get("push", "") ? "phRemake" : "phMake");
+  $("phNote").textContent = why ? t(why) : $("phCode").value ? t("phReady") : "";
+}
+async function makePhoneCode() {
+  const r = reminder(), h = Number(r.time.slice(0, 2)) * 60 + Number(r.time.slice(3));
+  if (h < 240 || h > 720) { $("phNote").textContent = t("phTime"); return; }
+  // iPhone only shows the permission question straight from a tap, so ask before anything else
+  if (!(await ensurePermission())) return;
+  $("phMake").disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let keys = null; try { keys = JSON.parse(store.get("push", "null")); } catch {}
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && (!keys || !sub.options?.applicationServerKey || b64u(sub.options.applicationServerKey) !== keys.pub)) { await sub.unsubscribe(); sub = null; }
+    if (!sub) {
+      const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      keys = { pub: b64u(await crypto.subtle.exportKey("raw", kp.publicKey)), key: (await crypto.subtle.exportKey("jwk", kp.privateKey)).d };
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(keys.pub) });
+      store.set("push", JSON.stringify(keys));
+    }
+    const { endpoint, keys: sk } = sub.toJSON(), loc = placeById(state.area);
+    const data = { sub: { endpoint, keys: { p256dh: sk.p256dh, auth: sk.auth } }, ...keys, lat: loc.lat, lon: loc.lon, name: placeName(loc), lang: state.lang, unit: state.unit, time: r.time,
+      watches: watches().map(w => ({ type: w.type, lat: w.lat, lon: w.lon, hour: w.hour, val: w.val, days: w.days, name: watchName(w) })) };
+    $("phCode").value = "AMW1." + b64u(new TextEncoder().encode(JSON.stringify(data)));
+    $("phCode").hidden = false; $("phCopy").hidden = false;
+    renderPhoneBox();
+  } catch { $("phNote").textContent = t("phErr"); }
+  $("phMake").disabled = false;
+}
+$("phMake").addEventListener("click", makePhoneCode);
+$("phCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("phCode").value); toast(t("phCopied")); } catch { $("phCode").focus(); $("phCode").select(); } });
 function syncPeriodExtras() {
   $("pCmp").value = state.p.cmp;
   $("pCmpStart").hidden = state.p.cmp !== "custom";
@@ -2981,6 +3120,7 @@ checkReminder();
 setInterval(checkReminder, 60000);
 checkWatches(true);
 setInterval(() => checkWatches(true), 30 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ammanToday() !== TODAY) location.reload(); }); // left open past midnight
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 })();
 </script>

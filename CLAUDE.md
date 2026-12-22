@@ -29,6 +29,15 @@ Open `index.html` in a browser. Data comes live from Open-Meteo (free, no API ke
   degree days, what to wear, commute card, watch alerts, period report image (save/share),
   Auto/Light/Dark theme switch
 
+## Reminders when the app is closed
+- The app makes a phone code (`AMW1.` + base64url JSON: push subscription, the phone's own VAPID key, place, time, watches).
+  The owner stores it in the `REMINDER_DEVICES` repository secret. `reminder/send.mjs` sends it from GitHub Actions.
+- The repository is public: never log or commit a phone code, push address or key.
+- "Already sent today" is kept in the Actions cache (`reminder-state.json`).
+
+## Long-range outlook
+- `OUTLOOK_ON` in `index.html` is off until the 46-day forecast is checked against live Open-Meteo data.
+
 ## Notes
 - Jordan is UTC+3 all year since 2022, so winter sunrise is around 7:20 AM.
 - Install, reminder and shareable link need the site online (e.g. Netlify Drop).

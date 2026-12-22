@@ -1,0 +1,51 @@
+# Sends the morning weather reminder to phones, even when the app is closed.
+# Setup: make a phone code in the app, then save it as the repository secret REMINDER_DEVICES.
+# Test it from the Actions tab: Morning reminder > Run workflow.
+name: Morning reminder
+on:
+  schedule:
+    # Every 15 minutes from 4 AM to 1 PM Amman time (UTC+3), away from the busy start of the hour.
+    - cron: "7,22,37,52 1-9 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test to every phone now
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: morning-reminder
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: reminder
+    env:
+      REMINDER_DEVICES: ${{ secrets.REMINDER_DEVICES }}
+      TEST: ${{ inputs.test || false }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v5
+        with:
+          path: reminder/reminder-state.json
+          key: reminder-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: reminder-
+      - id: check
+        run: node send.mjs --check
+      - if: steps.check.outputs.due == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        env:
+          REMINDER_DEVICES: ""
+      - id: send
+        if: steps.check.outputs.due == 'true'
+        run: node send.mjs
+      - if: always() && steps.send.outputs.changed == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: reminder/reminder-state.json
+          key: reminder-${{ github.run_id }}-${{ github.run_attempt }}

@@ -39,6 +39,18 @@ Open `index.html` in any browser. There's no build step, no server and no API ke
 - **On your computer:** double-click `index.html`.
 - **Online and on your phone:** host the folder on any static host (GitHub Pages, Netlify). Installing it as an app, notifications and shareable links need the site online.
 
+## Morning reminder on iPhone and Android, even when the app is closed
+
+A free GitHub Actions job sends it. Set it up once:
+
+1. Put the site online (Settings > Pages > Deploy from a branch > `main` > `/ (root)`).
+2. On the phone, open the site and add it to the Home Screen (iPhone needs iOS 16.4 or later), then open it from that icon.
+3. Choose the area and a reminder time between 4 AM and 12 PM. Under **Morning reminder**, open **Reminders when the app is closed**, tap **Make my phone code** and copy it.
+4. In this repository, go to Settings > Secrets and variables > Actions > New repository secret. Name it `REMINDER_DEVICES` and paste the code. For more phones, put one code on each line.
+5. To test, go to Actions > Morning reminder > Run workflow.
+
+The code is private: never put it in a file, an issue or a commit. Make a new one after changing the area, time, language or watch alerts. GitHub can start the job several minutes late, and it pauses scheduled jobs after 60 days without activity in a public repository (turn it back on in the Actions tab).
+
 ## Files
 
 | File | Purpose |
@@ -46,6 +58,7 @@ Open `index.html` in any browser. There's no build step, no server and no API ke
 | `index.html` | The whole app (HTML, CSS and JavaScript) |
 | `sw.js` | Service worker: offline use, morning reminder and watch alerts |
 | `manifest.webmanifest`, `icon*.png`, `icon.svg` | Phone app install |
+| `reminder/`, `.github/workflows/morning-reminder.yml` | Sends the morning reminder to phones |
 | `CLAUDE.md` | Project notes |
 
 ## Notes

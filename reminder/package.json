@@ -1,0 +1,7 @@
+{
+  "name": "amman-weather-reminder",
+  "private": true,
+  "type": "module",
+  "description": "Sends the morning weather reminder to phones from GitHub Actions",
+  "dependencies": { "web-push": "3.6.7" }
+}

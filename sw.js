@@ -1,7 +1,7 @@
 /* Amman Hourly Weather: service worker
    - keeps the app itself available offline
    - sends the morning reminder on browsers that support periodic background sync (installed app on Android Chrome) */
-const CACHE = "amman-weather-v3";
+const CACHE = "amman-weather-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const SETTINGS_URL = "./__settings.json";
 
@@ -113,6 +113,12 @@ async function checkWatchesSW() {
 }
 self.addEventListener("periodicsync", e => {
   if (e.tag === "daily-weather") e.waitUntil(Promise.all([sendDaily(false).catch(() => {}), checkWatchesSW().catch(() => {})]));
+});
+/* ---------- reminders sent by the GitHub job, which arrive even when the app is closed ---------- */
+self.addEventListener("push", e => {
+  let m = {}; try { m = e.data ? e.data.json() : {}; } catch {}
+  // iPhone cancels push for apps that receive one without showing it, so always show something
+  e.waitUntil(self.registration.showNotification(m.title || TXT.en.title, { body: m.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: "amman-weather-daily" }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
