@@ -22,7 +22,7 @@ Open `index.html` in any browser. There's no build step, no server and no API ke
 - Compare with the same dates last year or another period
 - Find days that match a rule (for example "lowest below 8°")
 - Solar panel output estimate, and heating and cooling degree days
-- Days beyond the 16-day forecast show typical weather (the average of the last 3 years)
+- Days beyond the 16-day forecast use a 46-day long-range temperature forecast, and after that typical weather (the average of the last 3 years)
 
 **Year overview**
 - Monthly averages and records from 2015–2024
