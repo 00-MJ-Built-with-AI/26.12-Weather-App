@@ -17,7 +17,7 @@ Open `index.html` in a browser. Data comes live from Open-Meteo (free, no API ke
   air quality, dust, pollen, sunrise/sunset, hourly chart, week overview
 - Period review: 7 / 14 / 30 days, whole month or custom dates, with a time window
   (e.g. 7 AM to 10 AM). Lowest/highest with date and hour, averages, rainy days, sunshine,
-  calendar, chart, table, CSV export. Days beyond the 16-day forecast use "typical"
+  calendar, chart, table, CSV export. Days beyond the long-range outlook use "typical"
   weather (average of the same dates in the last 3 years).
 - 15 Amman areas + 8 day-trip places, compare two areas, use my location
 - Best time outside for 9 activities, heat/frost/snow/dust/wind/storm/flood alerts
@@ -36,9 +36,11 @@ Open `index.html` in a browser. Data comes live from Open-Meteo (free, no API ke
 - "Already sent today" is kept in the Actions cache (`reminder-state.json`).
 
 ## Long-range outlook
-- `OUTLOOK_ON` in `index.html` is off until the 46-day forecast is checked against live Open-Meteo data.
+- On since 23 Dec 2026, after a check against live data. `OUTLOOK_ON` in `index.html` switches it off.
+- Days after the 16-day forecast use the 46-day ECMWF temperature forecast; their rain stays the 3-year average.
 
 ## Notes
 - Jordan is UTC+3 all year since 2022, so winter sunrise is around 7:20 AM.
 - Install, reminder and shareable link need the site online (e.g. Netlify Drop).
-- Not yet tested against live Open-Meteo data. First real run happens on the owner's PC.
+- Tested against live Open-Meteo data on 23 Dec 2026 (day view, 30-day period review, year overview).
+- Open-Meteo answers 429 both for the daily limit and for too many requests at once. `getJSON` retries the second kind.
